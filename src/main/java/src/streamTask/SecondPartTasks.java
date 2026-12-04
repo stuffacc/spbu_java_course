@@ -1,0 +1,71 @@
+package src.streamTask;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Map;
+import java.util.Random;
+import java.util.stream.Collectors;
+
+public final class SecondPartTasks {
+    private SecondPartTasks() {}
+
+    // Найти строки из переданных файлов, в которых встречается указанная подстрока.
+    public static List<String> findQuotes(List<String> paths, CharSequence sequence) {
+        return paths.stream().map(Path::of).flatMap(path -> {
+            try {
+                return Files.lines(path);
+            } catch (IOException e) {
+                throw new RuntimeException(e);
+            }
+        }).filter(s -> s.contains(sequence)).toList();
+    }
+
+    // В квадрат с длиной стороны 1 вписана мишень.
+    // Стрелок атакует мишень и каждый раз попадает в произвольную точку квадрата.
+    // Надо промоделировать этот процесс с помощью класса java.util.Random и посчитать, какова вероятность попасть в мишень.
+    public static double piDividedBy4() {
+//        return Math.PI / 4 / 1;
+        System.out.println(Math.PI / 4);
+
+        Random random = new Random();
+
+        final int TRY_COUNT = 100000000;
+
+        int popal = 0;
+
+        for (int i = 0; i < TRY_COUNT; i++) {
+            double randx = random.nextDouble(-0.5, 0.5);
+            double randy = random.nextDouble(-0.5, 0.5);
+
+            if (Math.sqrt(randx * randx + randy * randy) <= 0.5) {
+                popal++;
+            }
+        }
+
+        return (double) popal / TRY_COUNT;
+    }
+
+    // Дано отображение из имени автора в список с содержанием его произведений.
+    // Надо вычислить, чья общая длина произведений наибольшая.
+    public static String findPrinter(Map<String, List<String>> compositions) {
+        if (!compositions.isEmpty()) {
+            return compositions.entrySet().stream().max(
+                    Comparator.comparing(stringListEntry -> stringListEntry.getValue().stream().mapToLong(String::length).sum())
+            ).get().getKey();
+        }
+
+        return null;
+    }
+
+    // Вы крупный поставщик продуктов. Каждая торговая сеть делает вам заказ в виде Map<Товар, Количество>.
+    // Необходимо вычислить, какой товар и в каком количестве надо поставить.
+    public static Map<String, Integer> calculateGlobalOrder(List<Map<String, Integer>> orders) {
+        return orders.stream().flatMap(stringIntegerMap -> stringIntegerMap.entrySet().stream())
+                .collect(Collectors.toMap(
+                        Map.Entry::getKey, Map.Entry::getValue, (integer, integer2) -> integer + integer2
+                ));
+    }
+}
