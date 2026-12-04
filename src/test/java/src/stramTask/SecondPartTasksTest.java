@@ -21,8 +21,8 @@ public class SecondPartTasksTest {
 
         CharSequence charSequence = "l";
         List<String> actualList = SecondPartTasks.findQuotes(
-                List.of("/home/ubuntu/IdeaProjects/spbu_java_course/src/test/java/src/stramTask/a.test.txt",
-                        "/home/ubuntu/IdeaProjects/spbu_java_course/src/test/java/src/stramTask/b.test.txt"
+                List.of("src/test/java/src/stramTask/a.test.txt",
+                        "src/test/java/src/stramTask/b.test.txt"
                 ),
                 charSequence
         );

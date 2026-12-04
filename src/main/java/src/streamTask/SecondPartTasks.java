@@ -1,5 +1,6 @@
 package src.streamTask;
 
+import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -16,7 +17,7 @@ public final class SecondPartTasks {
     public static List<String> findQuotes(List<String> paths, CharSequence sequence) {
         return paths.stream().map(Path::of).flatMap(path -> {
             try {
-                return Files.lines(path);
+                return Files.lines(path.toAbsolutePath());
             } catch (IOException e) {
                 throw new RuntimeException(e);
             }
