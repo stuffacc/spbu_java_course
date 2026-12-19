@@ -2,6 +2,7 @@ package src;
 
 import java.util.ArrayList;
 import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.atomic.AtomicInteger;
 
 public class Main {
     public static void main() {
@@ -15,8 +16,9 @@ public class Main {
         System.out.println(lazy.get());
         System.out.println(lazy.get());
 
+        AtomicInteger atomicInteger = new AtomicInteger(0);
 
-        Lazy<Long> lazyThread = new Lazy<>(() -> 23049023942342343L * 32423423424324L);
+        Lazy<Long> lazyThread = new Lazy<>(() -> (long) atomicInteger.incrementAndGet());
 
         int threadCount = 1000;
 
@@ -55,5 +57,7 @@ public class Main {
         } catch (InterruptedException e) {
             throw new RuntimeException(e);
         }
+
+        System.out.println(lazyThread.get());
     }
 }
