@@ -1,38 +1,59 @@
 package src;
 
-
-import src.task1.StringSet;
-
-import java.awt.*;
+import java.util.ArrayList;
+import java.util.concurrent.CountDownLatch;
 
 public class Main {
-    static void main() {
-        StringSet stringSet = new StringSet();
+    public static void main() {
+        Lazy<String> lazy = new Lazy<>(() -> "12345");
 
-        stringSet.put("1");
-        stringSet.put("2");
-        System.out.println("size: " + stringSet.getSize());
-        stringSet.put("3");
-        stringSet.put("4");
-        stringSet.put("5");
-        stringSet.put("6");
-        stringSet.put("10");
-        stringSet.put("8");
-        System.out.println("size: " + stringSet.getSize());
+        System.out.println(lazy.get());
+        System.out.println(lazy.get());
+        System.out.println(lazy.get());
+        System.out.println(lazy.get());
+        System.out.println(lazy.get());
+        System.out.println(lazy.get());
+        System.out.println(lazy.get());
 
 
-        System.out.println("7: " + stringSet.contains("7"));
-        System.out.println("1: " + stringSet.contains("1"));
+        Lazy<Long> lazyThread = new Lazy<>(() -> 23049023942342343L * 32423423424324L);
 
-        System.out.println("remove 1: " + stringSet.remove("1"));
-        System.out.println("remove 7: " + stringSet.remove("7"));
-        System.out.println("remove 1: " + stringSet.remove("1"));
-        System.out.println("1: " + stringSet.contains("1"));
-        System.out.println("size: " + stringSet.getSize());
+        int threadCount = 1000;
 
-        System.out.println("clear");
-        stringSet.clear();
-        System.out.println("size: " + stringSet.getSize());
-        System.out.println("1: " + stringSet.contains("1"));
+        ArrayList<Thread> threads = new ArrayList<>(threadCount);
+
+
+        CountDownLatch readyCountDown = new CountDownLatch(threadCount);
+        CountDownLatch startCountDown = new CountDownLatch(1);
+
+        for (int i = 0; i < threadCount; i++) {
+            Runnable runnable = () -> {
+                try {
+                    readyCountDown.countDown();
+                    startCountDown.await();
+
+                    lazyThread.get();
+
+                } catch (InterruptedException e) {
+                    throw new RuntimeException(e);
+                }
+            };
+            Thread thread = new Thread(runnable);
+
+            threads.add(thread);
+            thread.start();
+        }
+
+        try {
+            readyCountDown.await();
+            startCountDown.countDown();
+
+            for (Thread thread : threads) {
+                thread.join();
+            }
+
+        } catch (InterruptedException e) {
+            throw new RuntimeException(e);
+        }
     }
 }
